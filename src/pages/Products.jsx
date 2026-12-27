@@ -15,17 +15,29 @@ function Products() {
     const fetchProducts = async () => {
       try {
         const response = await fetch(
-          'https://fakestoreapi.com/products'
+          'https://dummyjson.com/products?limit=100'
         )
 
         if (!response.ok) {
           throw new Error('Unable to fetch products')
         }
 
-        const data = await response.json()
+        const result = await response.json()
+
+        const data = result.products.map(product => ({
+          id: product.id,
+          title: product.title,
+          price: product.price,
+          description: product.description,
+          category: product.category,
+          image: product.thumbnail,
+          rating: product.rating
+        }))
+
         setProducts(data)
 
       } catch (err) {
+        console.error('Products API Error:', err)
         setError('Unable to load products. Please try again.')
       } finally {
         setLoading(false)
@@ -91,7 +103,6 @@ function Products() {
       <div className="product-grid">
         {filteredProducts.map(product => (
           <div className="product-card" key={product.id}>
-
             <img
               src={product.image}
               alt={product.title}
@@ -105,7 +116,6 @@ function Products() {
             <button onClick={() => addToCart(product)}>
               Add to Cart
             </button>
-
           </div>
         ))}
       </div>
